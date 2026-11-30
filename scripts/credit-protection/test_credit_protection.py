@@ -82,7 +82,7 @@ class CreditProtectionTests(unittest.TestCase):
             self.fail("invalid binding reached object reads")
 
         binding = {
-            "repo": "soliskit/foundry-clean",
+            "repo": "soliskit/foundry",
             "repo_id": 1466727123,
             "ref": "refs/heads/example",
             "head": "1" * 40,
