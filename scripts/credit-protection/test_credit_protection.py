@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -6,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import publication_adapter
 from production_policy import issuer, policy
+from project_bootstrap import publication_gate as project_gate
 
 
 class GraphSource:
@@ -103,6 +105,11 @@ class CreditProtectionTests(unittest.TestCase):
                 with self.assertRaises(publication_adapter.Stop):
                     publication_adapter.prepare(changed, forbidden_read, forbidden_read)
         self.assertEqual(calls, [])
+
+    def test_owner_accounts_match_credit_owner_file(self):
+        root = Path(__file__).resolve().parents[2]
+        owner = json.loads((root / ".github/credit-owner.json").read_text())
+        self.assertEqual(tuple(owner["owners"]), project_gate.OWNERS)
 
 
 def load_tests(loader, tests, pattern):
