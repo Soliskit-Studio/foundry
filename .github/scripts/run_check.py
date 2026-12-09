@@ -1,4 +1,4 @@
-"""Proposed trusted-base adapter. Loads no PR-head files or executable input."""
+"""Live trusted-base adapter. Loads no PR-head files or executable input."""
 
 import json
 import os

@@ -1,4 +1,4 @@
-"""Proposed structural checker. Pure data only; no network or repository effects."""
+"""Live structural checker. Pure data only; no network or repository effects."""
 
 import re
 
