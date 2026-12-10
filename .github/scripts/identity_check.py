@@ -64,6 +64,13 @@ def fail(why: str) -> NoReturn:
     sys.exit(1)
 
 
+def decode_utf8(data: bytes, what: str) -> str:
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        fail(f"{what} is not valid UTF-8")
+
+
 def merge_base(base_ref: str, after: str) -> str:
     # merge-base has no stdin mode, so the boundary of the symmetric
     # difference base_ref...after stands in: its boundary commits are exactly
@@ -129,7 +136,7 @@ def commit_objects(shas: list[str]) -> dict[str, str]:
         header_end = raw.find(b"\n", cursor)
         if header_end < 0:
             fail(f"git cat-file --batch ended before {sha}")
-        header = raw[cursor:header_end].decode("utf-8")
+        header = decode_utf8(raw[cursor:header_end], "a git cat-file header")
         parts = header.split(" ")
         if (
             len(parts) != CAT_FILE_HEADER_PARTS
@@ -142,7 +149,7 @@ def commit_objects(shas: list[str]) -> dict[str, str]:
         end = start + size
         if len(raw) < end + 1 or raw[end : end + 1] != b"\n":
             fail(f"git cat-file --batch truncated {sha}")
-        objects[sha] = raw[start:end].decode("utf-8")
+        objects[sha] = decode_utf8(raw[start:end], f"commit {sha}")
         cursor = end + 1
     return objects
 
