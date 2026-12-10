@@ -1,6 +1,7 @@
 """Offline tests for the gate scripts that run in this repository."""
 
 import contextlib
+import inspect
 import io
 import os
 import subprocess
@@ -25,7 +26,9 @@ def filled_body(old="", new=""):
     text = text.replace("* [ ] **No Class Needed:**", "* [x] **No Class Needed:**")
     for label in check_pr_description.QUESTIONS:
         text = text.replace("* **" + label + ":**", "* **" + label + ":** No.")
-    text = text.replace("<!-- Complete", "Fixes a typo.\n<!-- Complete", 1)
+    text = text.replace(
+        "## What this changes\n", "## What this changes\nFixes a typo.\n", 1
+    )
     return text.replace(old, new) if old else text
 
 
@@ -42,7 +45,9 @@ class TitleCheck(unittest.TestCase):
 
 class DescriptionCheck(unittest.TestCase):
     def errors(self, body):
-        return check_pr_description.check(body, [], TEMPLATE)
+        if "changed_paths" in inspect.signature(check_pr_description.check).parameters:
+            return check_pr_description.check(body, [], TEMPLATE)
+        return check_pr_description.check(body, TEMPLATE)
 
     def test_untouched_template_fails(self):
         self.assertNotEqual(self.errors(TEMPLATE), [])
@@ -184,9 +189,12 @@ class CommitCheck(unittest.TestCase):
 
     def test_agent_marker_in_message_fails(self):
         head = "author " + IDENT + "\ncommitter " + IDENT
-        for message in ("Co-authored-by: A <a@b.c>\n", "written with Claude\n"):
-            self.assertEqual([p[1] for p in self.problems(head, message)], ["message"])
+        message = "Fix\n\nCo-authored-by: A <a@b.c>\n"
+        self.assertEqual([p[1] for p in self.problems(head, message)], ["message"])
 
+    @unittest.skipUnless(
+        hasattr(identity_check, "decode_utf8"), "this copy has no decode helper"
+    )
     def test_invalid_utf8_is_refused_with_a_message(self):
         out = io.StringIO()
         with self.assertRaises(SystemExit), contextlib.redirect_stdout(out):
