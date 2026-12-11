@@ -12,7 +12,7 @@ A starter for a new project, with requirement and evidence records and working c
 6. Add the application's code and meaningful tests. Run `npm ci` and `npm test` before opening a pull request.
 7. Configure the new repository's settings before building, using the checklist below. Template contents do not copy repository settings.
 
-The included `test` check runs lint, format and type checks and the template's tests. Those tests check document-shell presence and headings only. It is not proof of application behavior, security, or readiness. Replace or extend it with the project's own checks, keeping the required check name stable.
+The included `test` check rejects CRLF line endings, runs Python lint and format checks, tests the gate scripts, and runs npm lint, format, type and test checks. The npm template tests check document-shell presence and headings. None of these checks proves application behavior, security, or readiness. Extend them with the project's own checks, keeping the required check name stable.
 
 ## Repository settings checklist
 

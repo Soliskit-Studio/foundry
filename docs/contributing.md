@@ -31,3 +31,7 @@ Use the repository's pull request template: explain the change, select all appli
 The checker accepts main-target PRs only. It rejects fenced code, indented code, HTML elements and nested headings in the description. Use plain paragraphs and the provided section/question labels. Multiple open PRs with the same head SHA are refused. It reads trusted main files and PR metadata, never runs code from a PR head, and writes the `PR description` commit status.
 
 A status is attached to a commit, not atomically to one version of a PR body. A body edit leaves the commit unchanged. API errors, status-write failures or another PR opening during the final check can leave an old green result. Before every merge, re-read the current body and head, confirm the record and paths, all required checks, and that no other open PR shares the head. Stop on drift or uncertainty. This is a structural helper plus live review, not race-free automatic enforcement and not a truth checker.
+
+The PR description adapter compares changed paths when it checks that the PR
+snapshot stayed stable. The structural checker validates only the description
+and template; it does not use changed paths to choose a class or grade answers.
