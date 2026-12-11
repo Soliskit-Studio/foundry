@@ -20,3 +20,35 @@ for (const [file, heading] of Object.entries(documents)) {
     )
   })
 }
+
+void test('contributing guide points to the shipped hook and commit template', async () => {
+  /** @param {string} path */
+  const read = (path) =>
+    readFile(new URL(`../${path}`, import.meta.url), 'utf8')
+  const [guide, hooks, messageHook, commitTemplate] = await Promise.all([
+    read('docs/contributing.md'),
+    read('lefthook.yml'),
+    read('.credit-guard/hook_entry.py'),
+    read('.github/commit-template.txt')
+  ])
+  assert.match(guide, /`lefthook install`/)
+  assert.match(
+    guide,
+    /git config --local commit\.template \.github\/commit-template\.txt/
+  )
+  assert.match(
+    guide,
+    /`\.credit-guard\/hook_entry\.py commit-msg` \(it needs python3\)/
+  )
+  assert.match(
+    hooks,
+    /^commit-msg:\n {2}commands:\n {4}credit-message:\n {6}run: python3 \.credit-guard\/hook_entry\.py commit-msg \{1\}$/m
+  )
+  assert.match(messageHook, /['"]commit-msg['"]/)
+  for (const field of ['Why', 'How', 'Tags']) {
+    assert.ok(
+      commitTemplate.split('\n').includes(`${field}:`),
+      `${field} in commit template`
+    )
+  }
+})
