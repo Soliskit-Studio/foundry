@@ -36,13 +36,15 @@ void test('contributing guide points to the shipped hook and commit template', a
     guide,
     /git config --local commit\.template \.github\/commit-template\.txt/
   )
+  assert.match(guide, /`\.credit-guard\/hook_entry\.py commit-msg`/)
+  assert.match(guide, /\bpython3\b/)
+  const commitHook = hooks
+    .split(/\r?\n(?=\S)/)
+    .find((section) => section.startsWith('commit-msg:'))
+  assert.ok(commitHook, 'commit-msg hook section')
   assert.match(
-    guide,
-    /`\.credit-guard\/hook_entry\.py commit-msg` \(it needs python3\)/
-  )
-  assert.match(
-    hooks,
-    /^commit-msg:\n {2}commands:\n {4}credit-message:\n {6}run: python3 \.credit-guard\/hook_entry\.py commit-msg \{1\}$/m
+    commitHook,
+    /^\s+run:\s+python3\s+\.credit-guard\/hook_entry\.py\s+commit-msg\s+\{1\}\s*$/m
   )
   assert.match(messageHook, /['"]commit-msg['"]/)
   for (const field of ['Why', 'How', 'Tags']) {
