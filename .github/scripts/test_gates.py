@@ -13,6 +13,7 @@ from pathlib import Path
 import check_pr_description
 import check_pr_title
 import identity_check
+import run_check
 import run_title_check
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -269,6 +270,58 @@ class IdentityScript(unittest.TestCase):
             before = self.make_repo(directory)
             result = self.run_script(directory, before, "0" * 40)
         self.assertEqual(result.returncode, 0, result.stdout)
+
+
+class DescriptionAdapter(unittest.TestCase):
+    def check(self, *, body=None, changed_files=1, expected=None, error=None):
+        repo = "acme/repo"
+        head = "a" * 40
+        prefix = f"/repos/{repo}"
+        pr = {
+            "number": 5,
+            "state": "open",
+            "head": {"sha": head},
+            "base": {"ref": "main", "repo": {"full_name": repo}},
+            "body": filled_body() if body is None else body,
+            "changed_files": changed_files,
+        }
+        reads = {
+            f"{prefix}/pulls/5": pr,
+            f"{prefix}/pulls?state=open&per_page=100&page=1": [pr],
+            f"{prefix}/pulls/5/files?per_page=100&page=1": [{"filename": "README.md"}],
+        }
+        posts = []
+
+        def api(method, path, payload=None):
+            if method == "GET" and path in reads:
+                return reads[path]
+            if method == "POST" and path == f"{prefix}/statuses/{expected or head}":
+                self.assertEqual(payload["context"], "PR description")
+                posts.append(payload["state"])
+                return {}
+            self.fail(f"Unexpected API call: {method} {path}")
+
+        if error is None:
+            errors = run_check.run(api, repo, 5, TEMPLATE, "b" * 40, expected)
+            self.assertEqual(bool(errors), body is not None)
+        else:
+            with self.assertRaisesRegex(ValueError, error):
+                run_check.run(api, repo, 5, TEMPLATE, "b" * 40, expected)
+        return posts
+
+    def test_valid_description_posts_success_on_the_current_head(self):
+        self.assertEqual(self.check(), ["pending", "success"])
+
+    def test_untouched_template_posts_failure(self):
+        self.assertEqual(self.check(body=TEMPLATE), ["pending", "failure"])
+
+    def test_incomplete_file_list_posts_error(self):
+        posts = self.check(changed_files=2, error="Incomplete or drifting")
+        self.assertEqual(posts, ["pending", "error"])
+
+    def test_recovery_keeps_status_on_the_expected_commit(self):
+        posts = self.check(expected="c" * 40, error="differs from the expected commit")
+        self.assertEqual(posts, ["pending", "error"])
 
 
 if __name__ == "__main__":
