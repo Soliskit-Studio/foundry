@@ -33,6 +33,7 @@ Configure the repository settings after creating it from the template. The Actio
 - `.github/ISSUE_TEMPLATE/`: the bug and feature forms.
 - `.github/commit-template.txt`: the commit message template; setup is in `docs/contributing.md`.
 - `.github/workflows/test.yml`: push and pull-request checks with read-only permissions and cancellation of replaced runs.
+- `.github/workflows/credit-check.yml` and `.github/workflows/credit-identity.yml`: commit identity checks on pushes and on main-target pull requests.
 - `.github/workflows/pr-title.yml` and `.github/workflows/pr-description.yml`: trusted-base checks for the pull request title and description.
 - `test/template.test.js`: checks that the two record shells are present.
 - `docs/contributing.md`: the commit and pull request writing standard.
