@@ -273,13 +273,15 @@ class IdentityScript(unittest.TestCase):
 
 
 class DescriptionAdapter(unittest.TestCase):
-    def check(self, *, body=None, changed_files=1, expected=None, error=None):
+    def check(
+        self, *, body=None, changed_files=1, expected=None, error=None, state="open"
+    ):
         repo = "acme/repo"
         head = "a" * 40
         prefix = f"/repos/{repo}"
         pr = {
             "number": 5,
-            "state": "open",
+            "state": state,
             "head": {"sha": head},
             "base": {"ref": "main", "repo": {"full_name": repo}},
             "body": filled_body() if body is None else body,
@@ -294,6 +296,8 @@ class DescriptionAdapter(unittest.TestCase):
 
         def api(method, path, payload=None):
             if method == "GET" and path in reads:
+                if state == "closed":
+                    self.assertEqual(path, f"{prefix}/pulls/5")
                 return reads[path]
             if method == "POST" and path == f"{prefix}/statuses/{expected or head}":
                 self.assertEqual(payload["context"], "PR description")
@@ -314,6 +318,11 @@ class DescriptionAdapter(unittest.TestCase):
 
     def test_untouched_template_posts_failure(self):
         self.assertEqual(self.check(body=TEMPLATE), ["pending", "failure"])
+
+    def test_closed_pull_request_posts_error(self):
+        self.assertEqual(
+            self.check(state="closed", error="PR is not open"), ["pending", "error"]
+        )
 
     def test_incomplete_file_list_posts_error(self):
         posts = self.check(changed_files=2, error="Incomplete or drifting")
