@@ -274,7 +274,14 @@ class IdentityScript(unittest.TestCase):
 
 class DescriptionAdapter(unittest.TestCase):
     def check(
-        self, *, body=None, changed_files=1, expected=None, error=None, state="open"
+        self,
+        *,
+        body=None,
+        changed_files=1,
+        expected=None,
+        error=None,
+        state="open",
+        base_ref="main",
     ):
         repo = "acme/repo"
         head = "a" * 40
@@ -283,7 +290,7 @@ class DescriptionAdapter(unittest.TestCase):
             "number": 5,
             "state": state,
             "head": {"sha": head},
-            "base": {"ref": "main", "repo": {"full_name": repo}},
+            "base": {"ref": base_ref, "repo": {"full_name": repo}},
             "body": filled_body() if body is None else body,
             "changed_files": changed_files,
         }
@@ -296,7 +303,7 @@ class DescriptionAdapter(unittest.TestCase):
 
         def api(method, path, payload=None):
             if method == "GET" and path in reads:
-                if state == "closed":
+                if state == "closed" or base_ref != "main":
                     self.assertEqual(path, f"{prefix}/pulls/5")
                 return reads[path]
             if method == "POST" and path == f"{prefix}/statuses/{expected or head}":
@@ -322,6 +329,12 @@ class DescriptionAdapter(unittest.TestCase):
     def test_closed_pull_request_posts_error(self):
         self.assertEqual(
             self.check(state="closed", error="PR is not open"), ["pending", "error"]
+        )
+
+    def test_non_main_pull_request_posts_error(self):
+        self.assertEqual(
+            self.check(base_ref="release", error="Only this repository main branch"),
+            ["pending", "error"],
         )
 
     def test_incomplete_file_list_posts_error(self):
