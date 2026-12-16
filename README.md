@@ -35,7 +35,7 @@ Configure the repository settings after creating it from the template. The Actio
 - `.github/workflows/test.yml`: push and pull-request checks with read-only permissions and cancellation of replaced runs.
 - `.github/workflows/dependency-updates.yml`: daily dependency inventory that builds maintenance branches only.
 - `.github/workflows/pr-metadata-recovery.yml`: manually triggered recheck of one pull request's title and description checks.
-- `.github/workflows/credit-check.yml` and `.github/workflows/credit-identity.yml`: commit identity checks on pushes and on main-target pull requests.
+- `.github/workflows/credit-identity.yml`: the commit identity check on main-target pull requests.
 - `.github/workflows/pr-title.yml` and `.github/workflows/pr-description.yml`: trusted-base checks for the pull request title and description.
 - `test/template.test.js`: checks that the two record shells are present.
 - `docs/contributing.md`: the commit and pull request writing standard.
