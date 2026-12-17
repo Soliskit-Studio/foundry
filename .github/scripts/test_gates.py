@@ -171,9 +171,11 @@ class DescriptionAdapter(unittest.TestCase):
         error=None,
         state="open",
         base_ref="main",
+        event=None,
     ):
         repo = "acme/repo"
         head = "a" * 40
+        event = event or head
         prefix = f"/repos/{repo}"
         pr = {
             "number": 5,
@@ -195,22 +197,28 @@ class DescriptionAdapter(unittest.TestCase):
                 if state == "closed" or base_ref != "main":
                     self.assertEqual(path, f"{prefix}/pulls/5")
                 return reads[path]
-            if method == "POST" and path == f"{prefix}/statuses/{expected or head}":
+            if method == "POST" and path == f"{prefix}/statuses/{expected or event}":
                 self.assertEqual(payload["context"], "PR description")
                 posts.append(payload["state"])
                 return {}
             self.fail(f"Unexpected API call: {method} {path}")
 
         if error is None:
-            errors = run_check.run(api, repo, 5, TEMPLATE, "b" * 40, expected)
+            errors = run_check.run(api, repo, 5, TEMPLATE, event, expected)
             self.assertEqual(bool(errors), body is not None)
         else:
             with self.assertRaisesRegex(ValueError, error):
-                run_check.run(api, repo, 5, TEMPLATE, "b" * 40, expected)
+                run_check.run(api, repo, 5, TEMPLATE, event, expected)
         return posts
 
     def test_valid_description_posts_success_on_the_current_head(self):
         self.assertEqual(self.check(), ["pending", "success"])
+
+    def test_stale_event_never_certifies_new_head(self):
+        self.assertEqual(
+            self.check(event="b" * 40, error="PR changed during read"),
+            ["pending", "error"],
+        )
 
     def test_untouched_template_posts_failure(self):
         self.assertEqual(self.check(body=TEMPLATE), ["pending", "failure"])
