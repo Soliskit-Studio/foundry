@@ -8,7 +8,7 @@ A starter for a new project, with requirement and evidence records and working c
 2. Rename the package and replace this README with the project's introduction.
 3. Extend this README with how the project works, its failure behavior, and its data and interfaces. Keep unresolved decisions open.
 4. Record requirements in `docs/requirements.md` and sourced facts in `docs/evidence-record.md`. Keep personal details, message references, and private proof outside the public repository.
-5. Point the checks at the new repository: set its name in `.github/credit-owner.json`. That file also lists the accounts allowed to own the repository, and the PR checks and the credit identity workflow read it from the base branch. Adapt the class definitions in `.github/pull_request_template.md` to the project's code layout. `docs/contributing.md` covers the commit and pull request writing standard.
+5. Point the checks at the new repository: set its name in `.github/repository-owners.json`. That file also lists the accounts allowed to own the repository, and the PR checks and the Byline workflow read it from the base branch. Adapt the class definitions in `.github/pull_request_template.md` to the project's code layout. `docs/contributing.md` covers the commit and pull request writing standard.
 6. Add the application's code and meaningful tests. Run `npm ci` and `npm test` before opening a pull request.
 7. Configure the new repository's settings before building, using the checklist below. Template contents do not copy repository settings.
 
@@ -35,7 +35,7 @@ Configure the repository settings after creating it from the template. The Actio
 - `.github/workflows/test.yml`: push and pull-request checks with read-only permissions and cancellation of replaced runs.
 - `.github/workflows/dependency-updates.yml`: daily dependency inventory that builds maintenance branches only.
 - `.github/workflows/pr-metadata-recovery.yml`: manually triggered recheck of one pull request's title and description checks.
-- `.github/workflows/credit-identity.yml`: the commit identity check on main-target pull requests.
+- `.github/workflows/byline.yml`: the Byline commit identity check on main-target pull requests.
 - `.github/workflows/pr-title.yml` and `.github/workflows/pr-description.yml`: trusted-base checks for the pull request title and description.
 - `test/template.test.js`: checks that the two record shells are present.
 - `docs/contributing.md`: the commit and pull request writing standard.
