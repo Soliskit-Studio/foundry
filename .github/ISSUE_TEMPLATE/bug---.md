@@ -1,6 +1,6 @@
 ---
 name: "Report a bug"
-about: Report a problem with this project
+about: Report a problem with foundry
 title: "Describe the action and the error it caused"
 labels: Bug
 
@@ -24,6 +24,6 @@ Paste the code here.
 
 ### Versions
 ```
-commit:      the Git commit of the project
+commit:      the Git commit of foundry
 environment: where the problem happened
 ```

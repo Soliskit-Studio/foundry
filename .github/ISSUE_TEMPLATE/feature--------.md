@@ -1,12 +1,12 @@
 ---
 name: "Suggest a feature"
-about: "Suggest a change to this project"
+about: "Suggest a change to foundry"
 title: "Describe the change and who it helps"
 labels: Enhancement
 
 ---
 
-Tell us what you want the project to do. More detail helps.
+Describe what you want foundry to do. More detail helps.
 
 ### How it could work
 
