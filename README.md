@@ -9,7 +9,14 @@ A starter for a new project, with requirement and evidence records and working c
 3. Extend this README with how the project works, its failure behavior, and its data and interfaces. Keep unresolved decisions open.
 4. Record requirements in `docs/requirements.md` and sourced facts in `docs/evidence-record.md`. Keep personal details, message references, and private proof outside the public repository.
 5. Point the checks at the new repository: set its name in `.github/repository-owners.json`. That file also lists the accounts allowed to own the repository, and the PR checks and the Byline workflow read it from the base branch. List the project's code directories and files in `code_prefixes` and `code_files` in `.github/description-policy.json`, so a pull request that changes them cannot use No Class Needed. `docs/contributing.md` covers the commit and pull request writing standard.
-6. Add the application's code and meaningful tests. Run `npm ci` and `npm test` before opening a pull request.
+6. Add the application's code and meaningful tests. Install the Node.js version pinned in `package.json`, then run these commands from the repository root before opening a pull request:
+
+   ```sh
+   npm install --global "npm@$(node -p 'require("./package.json").engines.npm')"
+   npm ci
+   npm test
+   ```
+
 7. Configure the new repository's settings before building, using the checklist below. Template contents do not copy repository settings.
 
 The included `test` check rejects CRLF line endings, runs Python lint and format checks, and runs npm lint, format, type and test checks. The npm template tests check the two document shells and the documented hook and commit template setup. None of these checks proves application behavior, security, or readiness. Extend them with the project's own checks, keeping the required check name stable.
