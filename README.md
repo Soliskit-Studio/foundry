@@ -19,7 +19,7 @@ A starter for a new project, with requirement and evidence records and working c
 
 7. Configure the new repository's settings before building, using the checklist below. Template contents do not copy repository settings.
 
-The included `test` check rejects CRLF line endings, runs Python lint and format checks, and runs npm lint, format, type and test checks. The npm template tests check the two document shells and the documented hook and commit template setup. None of these checks proves application behavior, security, or readiness. Extend them with the project's own checks, keeping the required check name stable.
+The included `test` check rejects CRLF line endings, runs Python lint and format checks, and runs npm lint, format, type and test checks. The npm template tests check the two document shells and the documented commit template setup. None of these checks proves application behavior, security, or readiness. Extend them with the project's own checks, keeping the required check name stable.
 
 ## Repository settings checklist
 
